@@ -1,0 +1,33 @@
+# docker-compose.yml
+version: "3.8"
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    networks:
+      - book-network
+    volumes:
+      - mongodb_data:/data/db
+
+  fastapi:
+    build: .
+    container_name: fastapi
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongodb
+    networks:
+      - book-network
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/
+
+networks:
+  book-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+    driver: local
